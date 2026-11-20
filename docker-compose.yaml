@@ -53,6 +53,8 @@ services:
 
   siga-01:
     image: ${SIGA_DOCKER_REGISTRY}${SIGA_PROJECT}siga-webapp:latest
+    # Docker's default of 10s would kill SiGa while it waits for in-flight MID/SID status polls.
+    stop_grace_period: 90s
     environment:
       - server.port=7443
       - server.ssl.key-alias=siga-01.localhost
@@ -103,6 +105,8 @@ services:
 
   siga-02:
     image: ${SIGA_DOCKER_REGISTRY}${SIGA_PROJECT}siga-webapp:latest
+    # Docker's default of 10s would kill SiGa while it waits for in-flight MID/SID status polls.
+    stop_grace_period: 90s
     environment:
       - server.port=6443
       - server.ssl.key-alias=siga-02.localhost
