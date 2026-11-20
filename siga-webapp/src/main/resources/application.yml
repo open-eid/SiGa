@@ -4,10 +4,17 @@ server:
 spring:
   autoconfigure:
     exclude: org.springframework.boot.webmvc.autoconfigure.error.ErrorMvcAutoConfiguration
+  lifecycle:
+    # Upper bound for each shutdown phase, including the task executor waiting for in-flight MID/SID
+    # status polls. Ends as soon as no poll is running. Keep the pod's termination grace period above it.
+    timeout-per-shutdown-phase: 60s
   task:
     execution:
       shutdown:
-        await-termination: true
+        # false: the executor waits for running status polls in the lifecycle stop phase, before the
+        # Redis connection factory (a SmartLifecycle bean) closes, and rejects new polls once shutdown
+        # starts so that other nodes take them over. true would defer the wait until after Redis is gone.
+        await-termination: false
 
 management:
   endpoints:

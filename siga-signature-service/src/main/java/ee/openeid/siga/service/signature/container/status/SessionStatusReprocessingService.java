@@ -13,13 +13,10 @@ import ee.openeid.siga.session.spi.SessionLockRegistry;
 import ee.openeid.siga.session.spi.SessionLocks;
 import ee.openeid.siga.session.spi.SessionStatusScanner;
 import ee.openeid.siga.session.spi.StatusReprocessingFilter;
-import jakarta.annotation.PreDestroy;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
-import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
-import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.stereotype.Service;
 
 import java.util.Map;
@@ -31,8 +28,6 @@ import static java.time.Duration.ZERO;
 @Service
 @RequiredArgsConstructor
 public class SessionStatusReprocessingService {
-    @NonNull
-    private final ThreadPoolTaskExecutor taskExecutor;
     @NonNull
     private final SessionStatusScanner sessionStatusScanner;
     @NonNull
@@ -121,20 +116,6 @@ public class SessionStatusReprocessingService {
                 signingService.pollSmartIdCertificateStatus(sessionId, certificateSessionId, ZERO);
             });
         });
-    }
-
-    @PreDestroy
-    @SneakyThrows
-    public void onDestroy() {
-        long timeout = 300;
-        long currentCount = 0;
-        log.info("Graceful shutdown in progress!");
-        while (taskExecutor.getActiveCount() != 0 && currentCount++ <= timeout) {
-            log.info("Nr. of active status polling jobs left: {}. Timeout in: {}", taskExecutor.getActiveCount(),
-                    timeout - currentCount);
-            Thread.sleep(1000);
-        }
-        log.info("Continuing shutdown!");
     }
 
     private static Predicate<Map.Entry<String, SignatureSession>> applySignatureStatusFilter(StatusReprocessingFilter filter) {

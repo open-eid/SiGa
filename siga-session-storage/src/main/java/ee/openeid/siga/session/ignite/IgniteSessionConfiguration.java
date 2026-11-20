@@ -33,7 +33,8 @@ public class IgniteSessionConfiguration {
     @Bean(destroyMethod = "close")
     @ConditionalOnMissingBean
     public Ignite ignite(IgniteSessionProperties properties) {
-        // Graceful shutdown is controlled by SessionStatusService.
+        // Ignite is closed by Spring (destroyMethod) after the task executor has waited for in-flight
+        // status polls in the lifecycle stop phase, so its own JVM shutdown hook must not stop it earlier.
         System.setProperty(IGNITE_NO_SHUTDOWN_HOOK, "true");
         Ignition.setClientMode(true);
         try (InputStream in = properties.configurationLocation().getInputStream()) {

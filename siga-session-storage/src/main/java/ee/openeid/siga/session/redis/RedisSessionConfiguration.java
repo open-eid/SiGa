@@ -80,6 +80,11 @@ public class RedisSessionConfiguration {
         scheduler.setPoolSize(properties.lockRenewalThreadPoolSize());
         scheduler.setAwaitTerminationSeconds(15);
         scheduler.setWaitForTasksToCompleteOnShutdown(false);
+        // Keep renewing, and keep accepting renewals for newly acquired locks, until the scheduler is
+        // destroyed after the Redis connection has closed. By default, the scheduler shuts down on
+        // ContextClosedEvent: a lock acquired after that is written to Redis, but registering its
+        // renewal is rejected, tryLock() fails and the key is orphaned for the full lockTtl.
+        scheduler.setAcceptTasksAfterContextClose(true);
         scheduler.setThreadNamePrefix("siga-redis-lock-renewal-");
         // Without an ErrorHandler, an exception during the renewal Lua call (e.g. a Redis blip)
         // propagates to the underlying ScheduledExecutorService, which silently suppresses

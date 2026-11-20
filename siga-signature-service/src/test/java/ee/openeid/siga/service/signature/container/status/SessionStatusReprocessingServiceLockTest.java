@@ -15,7 +15,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -41,8 +40,6 @@ class SessionStatusReprocessingServiceLockTest {
     private static final String SESSION_ID = "v1_svc_session-1";
     private static final String SIGNATURE_ID = "signature-1";
 
-    @Mock
-    private ThreadPoolTaskExecutor taskExecutor;
     @Mock
     private SessionStatusScanner sessionStatusScanner;
     @Mock
@@ -71,7 +68,7 @@ class SessionStatusReprocessingServiceLockTest {
                 reprocessingProperties.exceptionTimeout());
 
         service = new SessionStatusReprocessingService(
-                taskExecutor, sessionStatusScanner, signingServiceSelector,
+                sessionStatusScanner, signingServiceSelector,
                 sessionService, sessionLockRegistry, reprocessingProperties);
     }
 
