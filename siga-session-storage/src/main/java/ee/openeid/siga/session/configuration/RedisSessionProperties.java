@@ -27,6 +27,11 @@ import java.time.Duration;
  *                                       signatures after a crash. Must stay strictly below {@code sessionTtl} so stale
  *                                       locks cannot outlive the session payload they protect. Renewal failures are
  *                                       logged at WARN by the renewal task scheduler.
+ *
+ *                                       <p>The 30s default matches {@code siga.status-reprocessing.processing-timeout}:
+ *                                       other nodes do not pick an abandoned signature up before then anyway, and a
+ *                                       longer lease only delays recovery past the point where SK still holds the
+ *                                       Mobile-ID/Smart-ID result.
  * @param statusScanBatchSize            Per-tick cap on the number of session candidates the Redis due-queue
  *                                       scanner pulls from each {@code siga:reprocess:*} ZSET via
  *                                       {@code ZRANGEBYSCORE … LIMIT}. With the reprocessing scheduler firing every 5s,
@@ -57,7 +62,7 @@ import java.time.Duration;
 @ConfigurationProperties(prefix = "siga.session-storage.redis")
 public record RedisSessionProperties(
         @DefaultValue("300s") @NotNull Duration sessionTtl,
-        @DefaultValue("120s") @NotNull Duration lockTtl,
+        @DefaultValue("30s") @NotNull Duration lockTtl,
         @DefaultValue("100") @Positive int statusScanBatchSize,
         @DefaultValue("32") @Positive int lockRenewalThreadPoolSize,
         @DefaultValue("false") boolean skipKeyspaceEventsVerification) {
@@ -79,6 +84,6 @@ public record RedisSessionProperties(
      * default configuration.
      */
     public static RedisSessionProperties withDefaults() {
-        return new RedisSessionProperties(Duration.ofSeconds(300), Duration.ofSeconds(120), 100, 32, false);
+        return new RedisSessionProperties(Duration.ofSeconds(300), Duration.ofSeconds(30), 100, 32, false);
     }
 }

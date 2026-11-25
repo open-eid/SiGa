@@ -263,7 +263,7 @@ class RedisSessionConfigurationTest {
         // RedisSessionConfiguration#redisLockRegistry constructs the RedisLockRegistry with
         // properties.lockTtl().toMillis() — the crash-recovery lease for distributed locks. A
         // refactor accidentally passing properties.sessionTtl() (default 300s) instead of
-        // lockTtl() (default 120s) would not be caught by any existing test: locks would still
+        // lockTtl() (default 30s) would not be caught by any existing test: locks would still
         // work, just with the wrong TTL. Pin the value reaches the wired bean by booting with an
         // explicit lockTtl and reading RedisLockRegistry's `expireAfter` Duration field.
         contextRunner()

@@ -50,7 +50,7 @@ public class RedisSessionConfiguration {
     // pub/sub channel name; without same-slot routing the unlock script fails with CROSSSLOT on
     // Valkey 7.2+ cluster (ElastiCache, MemoryDB). Single-slot concentration is acceptable here
     // because lock keys are tiny (one SET-with-EXPIRE per active session) and short-lived
-    // (lockTtl defaults to 120s).
+    // (lockTtl defaults to 30s).
     // https://docs.spring.io/spring-integration/reference/redis.html#elasticache-valkey-cluster
     static final String LOCK_REGISTRY_KEY = "siga:lock:{lock}";
 
