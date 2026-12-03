@@ -172,11 +172,7 @@ class RedisClusterFailoverPubSubRecoveryTest {
             // means the remaining masters mark NODE_1 as failing within about 5s, and one of its
             // replicas is promoted shortly after via the cluster failover handshake.
             // -----------------------------------------------------------------
-            var shutdown = NODE_1.execInContainer(
-                    "valkey-cli", "-p", String.valueOf(VALKEY_PORT), "SHUTDOWN", "NOSAVE");
-            assertTrue(shutdown.getExitCode() == 0 || shutdown.getStderr().contains("connection lost"),
-                    "Failed to shut down NODE_1 (master 2): "
-                            + shutdown.getStdout() + shutdown.getStderr());
+            shutDownNode(NODE_1);
 
             waitUntilReplicaPromoted();
 
@@ -308,6 +304,36 @@ class RedisClusterFailoverPubSubRecoveryTest {
                     });
         } catch (ConditionTimeoutException e) {
             throw new IllegalStateException("Valkey cluster did not become ready: " + lastOutput.get(), e);
+        }
+    }
+
+    /**
+     * Shut down a Valkey node and wait until its container has stopped.
+     *
+     * <p>{@code valkey-server} is the container's main process, so {@code SHUTDOWN} stops the
+     * whole container. Docker then kills the {@code valkey-cli} that sent the command, often
+     * before it can exit cleanly. The exec result (exit code and output) is therefore
+     * unreliable. It may even fail outright if the container is gone before Docker reports the
+     * exit code. The container stopping is the only reliable signal that the shutdown worked.
+     */
+    private static void shutDownNode(GenericContainer<?> node) {
+        AtomicReference<String> execOutcome = new AtomicReference<>("");
+        try {
+            var result = node.execInContainer(
+                    "valkey-cli", "-p", String.valueOf(VALKEY_PORT), "SHUTDOWN", "NOSAVE");
+            execOutcome.set("exit=" + result.getExitCode()
+                    + ", output=" + result.getStdout() + result.getStderr());
+        } catch (Exception e) {
+            execOutcome.set("exec failed: " + e);
+        }
+        try {
+            Awaitility.await()
+                    .atMost(15, TimeUnit.SECONDS)
+                    .pollInterval(200, TimeUnit.MILLISECONDS)
+                    .until(() -> !node.isRunning());
+        } catch (ConditionTimeoutException e) {
+            throw new IllegalStateException("Container " + node.getNetworkAliases()
+                    + " still running 15s after SHUTDOWN NOSAVE (" + execOutcome.get() + ")", e);
         }
     }
 
