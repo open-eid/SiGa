@@ -25,11 +25,11 @@ import jakarta.servlet.http.HttpServletResponse;
 import tools.jackson.databind.json.JsonMapper;
 import java.io.IOException;
 import java.io.OutputStream;
-import java.nio.charset.Charset;
 import java.time.Duration;
 
 import static ee.openeid.siga.auth.filter.hmac.HmacHeader.*;
 import static ee.openeid.siga.common.event.SigaEventName.ErrorCode.AUTHENTICATION_ERROR;
+import static java.nio.charset.StandardCharsets.UTF_8;
 import static java.time.Instant.ofEpochMilli;
 import static java.util.Collections.emptyList;
 import static java.util.Optional.ofNullable;
@@ -137,7 +137,7 @@ public class HmacAuthenticationFilter extends AbstractAuthenticationProcessingFi
     private String encodeUrlWithFileName(String uri) {
         int startingFileNameIndex = uri.lastIndexOf('/') + 1;
         String fileName = uri.substring(startingFileNameIndex);
-        String encodedFileName = UriUtils.encode(UriUtils.decode(fileName, Charset.defaultCharset()), Charset.defaultCharset());
+        String encodedFileName = UriUtils.encode(UriUtils.decode(fileName, UTF_8), UTF_8);
         return uri.replace(fileName, encodedFileName);
     }
 
