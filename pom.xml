@@ -6,7 +6,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.1.2</version>
+        <version>4.2.0</version>
     </parent>
 
     <groupId>ee.openeid.siga</groupId>
@@ -53,13 +53,13 @@
         <ignite-spring-cache-ext.version>2.0.0</ignite-spring-cache-ext.version>
         <jasypt-hibernate5.version>1.9.2</jasypt-hibernate5.version>
         <jcabi-manifests.version>2.2.0</jcabi-manifests.version>
-        <json.version>20260522</json.version>
+        <json.version>20260814</json.version>
         <logback-ecs-encoder.version>1.8.0</logback-ecs-encoder.version>
         <mid-rest-java-client.version>1.7</mid-rest-java-client.version>
         <smart-id-java-client.version>2.3.1</smart-id-java-client.version>
         <wiremock.version>3.13.2</wiremock.version>
 
-        <cxf-wadl2java-plugin.version>4.2.4</cxf-wadl2java-plugin.version>
+        <cxf-wadl2java-plugin.version>4.2.5</cxf-wadl2java-plugin.version>
         <!-- Error Prone 2.42.0 is the latest version that supports JDK 17. -->
         <error-prone.version>2.42.0</error-prone.version>
         <jacoco-maven-plugin.version>0.8.16</jacoco-maven-plugin.version>
