@@ -6,7 +6,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.2.0</version>
+        <version>4.2.1</version>
     </parent>
 
     <groupId>ee.openeid.siga</groupId>
@@ -57,11 +57,11 @@
         <logback-ecs-encoder.version>1.8.0</logback-ecs-encoder.version>
         <mid-rest-java-client.version>1.7</mid-rest-java-client.version>
         <smart-id-java-client.version>2.3.1</smart-id-java-client.version>
-        <wiremock.version>3.13.2</wiremock.version>
+        <wiremock.version>3.13.3</wiremock.version>
 
-        <cxf-wadl2java-plugin.version>4.2.4</cxf-wadl2java-plugin.version>
+        <cxf-wadl2java-plugin.version>4.2.5</cxf-wadl2java-plugin.version>
         <jacoco-maven-plugin.version>0.8.16</jacoco-maven-plugin.version>
-        <license-maven-plugin.version>2.10.0</license-maven-plugin.version>
+        <license-maven-plugin.version>2.10.1</license-maven-plugin.version>
         <maven-enforcer-plugin.version>3.7.0</maven-enforcer-plugin.version>
 
         <!-- Override vulnerable dependencies that are pulled in via Spring boot -->
